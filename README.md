@@ -1,0 +1,44 @@
+# todrink 的 DSH 插件
+
+给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）用的一小组自研插件，全部是标准 bundle，装完重启 DSH 生效。
+
+作者：[todrink](https://github.com/todrinkcho) · 全部 MIT · 适用 DSH `>= 0.2.2-rc.5`
+
+## 安装
+
+**图形界面**：侧栏 **插件** → **添加插件** → 包名填 `@todrink/dsh-xxx`（可带版本号，如 `@todrink/dsh-http@0.1.0`）→ 安装。
+
+**让 agent 装**：让 agent 调 `plugin_manager`，`install_bundle` + 包名。
+
+**从 git 装**：`git clone` 对应仓库，再按上面任一方式把目录当 bundle 装上。
+
+> 装完要重启 DSH 才会加载。卸载时除了移除 bundle，`link:` 装法还要手工清 `node_modules` 里的 junction。
+
+## 插件一览
+
+| 包 | 中文名 | 干什么 | 类型 | 平台 |
+|---|---|---|---|---|
+| [`@todrink/dsh-http`](https://github.com/todrinkcho/dsh-http) | 直连请求 | 给 agent 一个 `http_request` 工具：任意方法/头/体/超时/重定向，大响应存盘。绕开 PowerShell 传中文和 JSON 的引号坑 | 新增 | 全平台 |
+| [`@todrink/dsh-usage`](https://github.com/todrinkcho/dsh-usage) | 用量账本 | 真实 token 用量、本月各模型占比、成本估算、预算与 CPU 监控 | 新增 | 全平台 |
+| [`@todrink/dsh-session-delete`](https://github.com/todrinkcho/dsh-session-delete) | 会话删除 | 会话菜单里加「删除」，永久删掉一段会话及其本地历史（官方只有归档） | 新增 | 全平台 |
+| [`@todrink/dsh-better-titles`](https://github.com/todrinkcho/dsh-better-titles) | 标题跟进 | 会话标题跟着最新的人类消息刷新，而不是永远停在第一句 | 优化 | 全平台 |
+| [`@todrink/dsh-recents`](https://github.com/todrinkcho/dsh-recents) | 最近会话 | 新建会话按钮和工作区列表之间，镜像出最近动过的三个会话 | 新增 | 全平台 |
+| [`@todrink/dsh-folders`](https://github.com/todrinkcho/dsh-folders) | 文件夹桌面 | 把项目文件夹铺成桌面网格：建嵌套目录、登记工作区、开会话、在文件夹间搬会话，并提醒目标文件夹没开记忆注入 | 新增 | 全平台 |
+| [`@todrink/dsh-better-topbar`](https://github.com/todrinkcho/dsh-better-topbar) | 顶栏导航 | 把侧栏顶部那排入口（首页/插件/项目文件夹/自动化/更多/设置/账户）挪到窗口顶栏，侧栏只留工作区 | 优化 | 全平台 |
+| [`@todrink/dsh-shortlong`](https://github.com/todrinkcho/dsh-shortlong) | 短考 / 长考 | 会话级的回答风格开关：短考=精简直给，长考=铺开讲透 | 新增 | 全平台 |
+| [`@todrink/dsh-chime`](https://github.com/todrinkcho/dsh-task-chime-badge) | 跑完叫我 | 一轮结束时响一声，任务栏按钮亮个小圆点（绿=跑完，琥珀=等你答）；看了才消失 | 新增 | **仅 Windows 桌面端** |
+
+### 类型说明
+
+- **新增**：官方没有这个能力，纯增量，不改官方组件。
+- **优化**：改 DSH 既有的组件/行为，视觉与交互会被接管，升级大版本后可能需要跟进。
+
+## 已知限制
+
+- `dsh-better-topbar`、`dsh-better-titles`、`dsh-folders` 会接管或调整官方 UI 的既定位置；DSH 官方改版后可能需要小修。
+- `dsh-chime` 依赖 Windows 任务栏 overlay API（`ITaskbarList3::SetOverlayIcon`），macOS 上会自动跳过，只剩声音。
+- 所有插件的 `client.inject` 都依赖 DSH 内部服务名，跨大版本升级可能失效；升级后如果插件不显示，先看是不是这个原因。
+
+## 反馈
+
+开 issue 到对应仓库即可。许可证一律 MIT。
