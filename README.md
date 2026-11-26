@@ -40,7 +40,7 @@ dsh plugin --profile <profile> add @todrink/dsh-http @todrink/dsh-usage @todrink
 | [`@todrink/dsh-folders`](https://github.com/todrinkcho/dsh-folders) | 0.3.4 | 文件夹桌面 | 把项目文件夹铺成桌面网格：建嵌套目录、登记工作区、开会话、在文件夹间搬会话，并提醒目标文件夹没开记忆注入 | 新增 | 全平台 |
 | [`@todrink/dsh-better-topbar`](https://github.com/todrinkcho/dsh-better-topbar) | 0.1.2 | 顶栏导航 | 把侧栏顶部那排入口（首页/插件/项目文件夹/自动化/更多/设置/账户）挪到窗口顶栏，侧栏只留工作区 | 优化 | 全平台 |
 | [`@todrink/dsh-shortlong`](https://github.com/todrinkcho/dsh-shortlong) | 1.1.1 | 短考 / 长考 | 会话级的工作模式开关：短考=人在旁边，该问就问、先给结论；长考=人已离开，自主推进、不弹选择题、回来一次性汇报 | 新增 | 全平台 |
-| [`@todrink/dsh-chime`](https://github.com/todrinkcho/dsh-task-chime-badge) | 1.0.2 | 跑完叫我 | 一轮结束时响一声，任务栏按钮亮个小圆点（绿=跑完，琥珀=等你答）；看了才消失 | 新增 | **仅 Windows 桌面端** |
+| [`@todrink/dsh-chime`](https://github.com/todrinkcho/dsh-chime) | 1.0.3 | 跑完叫我 | 一轮结束时响一声，任务栏按钮亮个小圆点（绿=跑完，琥珀=等你答）；看了才消失 | 新增 | **仅 Windows 桌面端** |
 
 ### 类型说明
 
