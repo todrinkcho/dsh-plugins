@@ -6,7 +6,7 @@
 版本状态更新于 2026-12-02。
 
 > **macOS 用户**：直接看 [`MAC-SETUP.md`](MAC-SETUP.md)（安装步骤、9 个可装 / `dsh-chime` 仅 Windows、以及让 Mac 上的 DSH 提 PR 的方法）。
-> **配套第三方插件**：会话跨工作区迁移、长期记忆、凭据扫描、自动归档、插件市场等，见 [`COMPANIONS.md`](COMPANIONS.md)。这些不是本仓库作者所写，**只装不提 PR**。
+> **配套第三方插件**：会话跨工作区迁移、长期记忆、自动归档，见 [`COMPANIONS.md`](COMPANIONS.md)。这些不是本仓库作者所写，**只装不提 PR**。
 
 ## 安装
 
@@ -48,9 +48,7 @@ dsh plugin --profile <profile> add \
 |---|---|
 | `dsh-workspace-mover` | 会话跨工作区真迁移；`dsh-folders` 搬会话依赖它 |
 | `dsh-plugin-memory` | 跨会话长期记忆 |
-| `dsh-leak-guard` | 发布前本地凭据扫描 |
 | `dsh-session-autarchive` | 闲置会话自动归档 |
-| `dshmarket` | 界面里的插件市场 |
 
 版本、Mac 状态、安装命令和「按需装 / 不要装」的清单见 [`COMPANIONS.md`](COMPANIONS.md)。这些不是本仓库作者所写，**只装不提 PR**；出问题去各自仓库开 issue。
 
@@ -74,7 +72,6 @@ dsh plugin --profile <profile> add \
 
 - **新增**：官方没有这个能力，纯增量，不改官方组件。
 - **优化**：改 DSH 既有的组件/行为，视觉与交互会被接管，升级大版本后可能需要跟进。
-- `dsh-better-sidebar-fold` 与社区的 `dsh-better-sidebar` 都接管侧栏，**同一个 profile 只启用一个**。
 
 ## 已知限制
 
