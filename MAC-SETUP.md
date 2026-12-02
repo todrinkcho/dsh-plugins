@@ -86,7 +86,7 @@ DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 | `@todrink/dsh-better-topbar` | 0.1.2 | ⚠️ 需实机确认 | 用侧栏实测坐标定位，理论上跟随标题栏；Mac 红绿灯可能压住最左侧图标 |
 | `@todrink/dsh-shortlong` | 1.1.1 | ✅ 静态检查通过 | 纯 Web 客户端插件 |
 | `@todrink/dsh-better-sidebar-fold` | 0.6.1 | ✅ 静态检查通过 | 源码 fork 的官方工作区列表，Web 层同一套；强耦合 rc.5 |
-| `@todrink/dsh-chime` | 1.0.3 | ❌ 不可用 | `package.json` 的 `os` 只有 `win32`，安装直接失败；实现依赖 `powershell.exe` + `ITaskbarList3` |
+| `@todrink/dsh-chime` | 1.0.3 | ❌ 当前版本不可用 | `package.json` 的 `os` 只有 `win32`，安装直接失败；macOS 自适应改造见 5.4，改完直接提 PR |
 
 「静态检查通过」= 代码里没有 Windows 专属路径/命令/API 假设；**不等于在 Mac 上实机跑过**。第一次在 Mac 上使用时按第 5 节验证一遍。
 
@@ -94,8 +94,10 @@ DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 
 ## 3. macOS 上要注意的地方
 
-### 3.1 不要装 `dsh-chime`
-`os: ["win32"]` 会让 pnpm 直接报 `ERR_PNPM_UNSUPPORTED_PLATFORM`（npm 是 `EBADPLATFORM`）。它不是配置问题，是包声明不允许。想要 Mac 版铃声/角标，走第 6 节提 PR，不要在本地硬改 `os` 后装作能用——`index.js` 在非 win32 会直接 `return`，装了也什么都不做。
+### 3.1 先不要装 `dsh-chime` 1.0.3
+`os: ["win32"]` 会让 pnpm 直接报 `ERR_PNPM_UNSUPPORTED_PLATFORM`（npm 是 `EBADPLATFORM`）。它不是配置问题，是包声明不允许。**不要把本地 `os` 硬改后就当它能用**——1.0.3 的 `index.js` 在非 win32 会直接 `return`，装了也什么都不做。
+
+macOS 版由 5.4 的改造 PR 提供；改完先在本地按 bundle 装起来验证，再装正式版。
 
 ### 3.2 Registry 用官方 npm
 本机默认 registry 可能是国内镜像，刚发布的版本会有同步延迟，表现为「找不到包」。装之前或失败后执行：
@@ -161,18 +163,20 @@ DSH 的插件是启动时组装的。关窗口不算退出，必须 **Cmd+Q** �
 
 ---
 
-## 5. 给朋友的 DSH：遇到 Mac 问题怎么提 PR
+## 5. 给朋友的 DSH：直接修、直接提 PR
 
-目标仓库都在 `https://github.com/todrinkcho/dsh-<名字>`。请**一个仓库一个 PR**，不要混在一起。
+目标仓库都在 `https://github.com/todrinkcho/dsh-<名字>`。**不用等作者确认，也不用先来对话**：fork → 改 → 自测 → 提 PR，最后把链接汇总给作者 review。一个仓库一个 PR。
 
-### 5.1 准备
+### 5.1 准备与分支
 
 ```bash
-gh auth login                      # 登录自己的 GitHub 账号
+gh auth login
 gh repo fork todrinkcho/dsh-chime --clone
 cd dsh-chime
 git checkout -b mac/chime
 ```
+
+每个仓库单独 fork、单独分支；不要在同一个分支里混多个仓库的改动。
 
 ### 5.2 改动与自测
 
@@ -202,6 +206,8 @@ git push -u origin mac/chime
 gh pr create --repo todrinkcho/dsh-chime --base main --fill
 ```
 
+直接提普通 PR（不用 draft，也不用先问作者）。
+
 PR 描述里请写清：
 
 1. macOS 版本、芯片（Apple Silicon / Intel）、DSH 版本；
@@ -210,15 +216,30 @@ PR 描述里请写清：
 4. 自测结果（命令 + 输出摘要）；
 5. 已知未覆盖的情况。
 
-### 5.4 建议优先做的 5 个 Mac 改动
+### 5.4 必须做的 Mac 改造（按优先级）
 
 | 优先级 | 仓库 | 改什么 | 验收标准 |
 |---|---|---|---|
-| P0 | `dsh-chime` | ① `package.json` 的 `os` 加 `darwin`；② `index.js` 按平台分流：macOS 用 `afplay assets/done.wav`/`ask.wav`；③ 角标用 Electron `app.dock.setBadge('●')`（宿主能拿到 `app` 时）或先只做声音；④ 新增 `helper/taskbar-helper.sh` 或纯 Node 的 `osascript` 实现 | Mac 上装得上；一轮结束有声音；无 PowerShell 依赖；Windows 行为不变 |
+| P0 | `dsh-chime` | macOS 自适应改造，见下方专节 | Mac 上装得上、一轮结束有声音、Windows 行为不变 |
 | P1 | `dsh-better-topbar` | 加 `[data-platform='darwin']` 的左侧安全区（红绿灯宽度 + 间距），或读取 DSH 暴露的 frame inset | 顶栏图标不被红绿灯遮挡、可点击 |
 | P2 | `dsh-better-titles` | 把 `installationAnchors()` 的 `execPath` 兜底改成 `process.resourcesPath` 优先的跨平台写法，删掉 Windows 形状的路径猜测 | Mac 上标题生成不报 `cannot resolve` |
 | P3 | `dsh-http` | 只改文案：工具说明和 README 里「PowerShell 会乱码」改成「Windows PowerShell / 各平台 shell 都可能踩引号坑」 | 功能不变，Mac 用户不困惑 |
 | P3 | 全部仓库 | README 增加 `## macOS` 小节，注明已验证版本与已知限制 | 文档与第 2 节状态表一致 |
+
+#### `dsh-chime` 的 macOS 自适应改造（P0，直接做）
+
+参照仓库现有结构改，不要另起一套：
+
+1. **`package.json`**：`os` 改成 `["win32", "darwin"]`；`files` 加上新增的 helper 脚本；版本按作者会在合并后统一发，PR 里不要改版本号。
+2. **`index.js`**：保留现有 Windows 分支不动，在 `apply()` 里按 `process.platform` 分流：
+   - `win32`：走原来的 `powershell.exe` + `taskbar-helper.ps1`；
+   - `darwin`：只用 Node + `afplay`（`spawn('afplay', [wavPath], { stdio: 'ignore' })`）播 `assets/done.wav` / `assets/ask.wav`，不 import 任何 PowerShell 相关代码；
+   - 其它平台：保持现在的 no-op。
+3. **helper 结构对齐**：Windows 用 `helper/taskbar-helper.ps1`，mac 可以加 `helper/chime-macos.sh`（或纯 Node 的 `helper/macos.js`），职责同样只有「读命令文件 → 播声音 / 维护状态」，随宿主退出而退出，不要留孤儿进程。
+4. **Dock 角标**：能做就做（Electron 的 `app.dock.setBadge('●')`，前提是能从宿主拿到 `app`）；**拿不到就只做声音**，并在 README 明确写「macOS 只有声音、无角标」，不要用 `osascript` 假装能改 Dock 角标。
+5. **文档**：`README.md` / `README.zh-CN.md` 的平台说明从「Windows only」改成「Windows = 声音 + 任务栏角标；macOS = 声音」；配置项、`locale` 文案保持双语一致。
+6. **自测**：改完先把仓库目录当 bundle 装到当前 profile（`plugin_manager install_bundle <绝对路径>`），跑一轮对话听到声音；确认 `process.platform` 分支没有碰 `powershell.exe`；测完 `remove_bundle` 清掉，不要覆盖 npm 上的 1.0.3。
+7. **PR 标题**：`mac: chime sound support on macOS`，描述里按 5.3 的要求附环境、截图/录屏、自测输出。
 
 > `dsh-folders` 的 darwin 顶部留白已经写了，不需要重复加；如果实测仍偏，再按 topbar 同样方式补。
 
@@ -233,14 +254,28 @@ PR 描述里请写清：
 ## 6. 给 DSH 的一页任务卡
 
 ```text
-你在 macOS 上协助我使用 todrink 的 DSH 插件。请按顺序做：
-1) 检查 DSH 版本（期望 0.2.2-rc.5）与芯片；报告结果。
-2) 安装 9 个包：@todrink/dsh-http、dsh-usage、dsh-session-delete、dsh-better-titles、dsh-recents、dsh-folders、dsh-better-topbar、dsh-shortlong、dsh-better-sidebar-fold。
-   不安装 @todrink/dsh-chime（Windows-only，会报平台不支持）。
-3) 装完提醒我 Cmd+Q 重启，不要自己重启。
-4) 重启后按上面的自检清单逐项验证，输出「项 / 结果 / 证据」表格。
-5) 发现 macOS 特有问题时：先复现、抓日志、给出最小补丁方案；等我确认后再 fork + 分支 + 提交 + 提 PR。
-   PR 必须单仓库、带截图和自测输出，不要改 rowId，不要手改 lib/client.js。
+你在 macOS 上帮我把 todrink 的 DSH 插件装好，并把 macOS 不兼容的地方直接修成 PR。
+不需要每一步都问我；只有涉及删除数据、改我 GitHub 账号设置时才停。
+
+1) 先读：
+   https://github.com/todrinkcho/dsh-plugins/blob/main/MAC-SETUP.md
+2) 报我的 DSH 版本与芯片；不在 0.2.2-rc.5 就注明“未验证”。
+3) 用 plugin_manager 的 install_bundle 逐个装这 9 个包，每装一个报 application 结果：
+   @todrink/dsh-http @todrink/dsh-usage @todrink/dsh-session-delete
+   @todrink/dsh-better-titles @todrink/dsh-recents @todrink/dsh-folders
+   @todrink/dsh-better-topbar @todrink/dsh-shortlong
+   @todrink/dsh-better-sidebar-fold
+   先不要装 @todrink/dsh-chime 1.0.3（os 只声明 win32，装不上）。
+4) 装完提醒我 Cmd+Q 完全退出再打开；不要自己重启 DSH。
+5) 重启后按指南第 4 节自检，输出「项 / 结果 / 证据」表格。
+6) 发现 macOS 问题：不用问我，直接复现 → fork 对应仓库 → mac/<问题> 分支 → 修 →
+   自测 → gh pr create 提到 todrinkcho/<仓库>。
+   单仓库单 PR；不改 rowId；不手改 lib/client.js；PR 附 macOS 版本、芯片、DSH 版本、
+   复现步骤、截图、自测输出。
+7) dsh-chime 按指南 5.4 做 macOS 自适应改造：os 加 darwin，index.js 保留 Windows 分支、
+   macOS 走 afplay 播 assets 里的声音，helper 结构对齐，README 双语更新。
+   改完先在本地当 bundle 装起来听声音，验证后再提 PR，最后 remove_bundle 清掉。
+8) 最后给我：已装包清单、每个 PR 的链接 + 一句话说明、没做成的项和原因。
 ```
 
 ---

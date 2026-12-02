@@ -63,7 +63,7 @@ dsh plugin --profile <profile> add \
 ## 已知限制
 
 - `dsh-better-topbar`、`dsh-better-titles`、`dsh-folders`、`dsh-better-sidebar-fold` 会接管或调整官方 UI 的既定位置/组件；DSH 官方改版后可能需要小修。
-- `dsh-chime` 依赖 Windows 任务栏 overlay API（`ITaskbarList3::SetOverlayIcon`），`package.json` 的 `os` 只声明 `win32`，**macOS 装不上**（安装器会报平台不支持），只剩声音的降级路径也没有实现。macOS 支持见 [`MAC-SETUP.md`](MAC-SETUP.md) 的 PR 清单。
+- `dsh-chime` 依赖 Windows 任务栏 overlay API（`ITaskbarList3::SetOverlayIcon`），`package.json` 的 `os` 只声明 `win32`，**macOS 装不上**（安装器会报平台不支持）。macOS 自适应版按 [`MAC-SETUP.md`](MAC-SETUP.md) 5.4 的流程改造并提 PR。
 - 所有插件的 `client.inject` 都依赖 DSH 内部服务名，跨大版本升级可能失效；升级后如果插件不显示，先看是不是这个原因。
 - `dsh-folders` 的路径比较默认按「大小写不敏感」处理（Windows / macOS 默认卷）；若你的 Mac 卷区分大小写，设 `DSH_FOLDERS_CASE_SENSITIVE=1`。
 
