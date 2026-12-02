@@ -2,7 +2,7 @@
 
 适用对象：用 Mac 的 DSH 用户。  
 验证基线：DSH **0.2.2-rc.5**（`@deepseek-ai/dsh@0.2.2-rc.5`），插件版本见下表。  
-结论先给：**10 个插件里 9 个可以在 macOS 装，`@todrink/dsh-chime` 是 Windows 专用，Mac 不要装**。
+结论先给：**当前 npm 版本里 9 个可以直接装，`@todrink/dsh-chime` 1.0.3 是 Windows 专用；macOS 版按 5.4 改造后直接提 PR**。
 
 ---
 
