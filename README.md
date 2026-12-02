@@ -6,6 +6,7 @@
 版本状态更新于 2026-12-02。
 
 > **macOS 用户**：直接看 [`MAC-SETUP.md`](MAC-SETUP.md)（安装步骤、9 个可装 / `dsh-chime` 仅 Windows、以及让 Mac 上的 DSH 提 PR 的方法）。
+> **配套第三方插件**：会话跨工作区迁移、长期记忆、凭据扫描、自动归档、插件市场等，见 [`COMPANIONS.md`](COMPANIONS.md)。这些不是本仓库作者所写，**只装不提 PR**。
 
 ## 安装
 
@@ -38,6 +39,21 @@ dsh plugin --profile <profile> add \
 
 > 装完要 **完全退出 DSH 再打开** 才会加载。卸载时除了移除 bundle，`link:` 装法还要手工清 `node_modules` 里的 junction。
 > 国内网络若提示找不到包，是镜像同步延迟，把 Registry 切成官方 npm 重试。
+
+## 配套第三方插件
+
+10 个自研插件之外，还有一组从插件市场装的配套件，建议一起装：
+
+| 包 | 作用 |
+|---|---|
+| `dsh-workspace-mover` | 会话跨工作区真迁移；`dsh-folders` 搬会话依赖它 |
+| `dsh-plugin-memory` | 跨会话长期记忆 |
+| `dsh-leak-guard` | 发布前本地凭据扫描 |
+| `dsh-session-autarchive` | 闲置会话自动归档 |
+| `dshmarket` | 界面里的插件市场 |
+
+版本、Mac 状态、安装命令和「按需装 / 不要装」的清单见 [`COMPANIONS.md`](COMPANIONS.md)。这些不是本仓库作者所写，**只装不提 PR**；出问题去各自仓库开 issue。
+
 
 ## 插件一览
 

@@ -2,7 +2,7 @@
 
 适用对象：用 Mac 的 DSH 用户。  
 验证基线：DSH **0.2.2-rc.5**（`@deepseek-ai/dsh@0.2.2-rc.5`），插件版本见下表。  
-结论先给：**当前 npm 版本里 9 个可以直接装，`@todrink/dsh-chime` 1.0.3 是 Windows 专用；macOS 版按 5.4 改造后直接提 PR**。
+结论先给：**当前 npm 版本里 9 个可以直接装，`@todrink/dsh-chime` 1.0.3 是 Windows 专用；macOS 版按 5.4 改造后直接提 PR**。另外 5 个第三方配套插件（会话迁移、记忆、凭据扫描、自动归档、市场）见 [`COMPANIONS.md`](COMPANIONS.md)，建议一起装。
 
 ---
 
@@ -29,12 +29,14 @@
 把下面这段直接发给 DSH：
 
 ```text
-请帮我安装 todrink 的 DSH 插件。规则：
+请帮我安装 todrink 的 DSH 插件和配套第三方插件。规则：
 1) 用 plugin_manager 的 install_bundle 逐个安装以下 9 个 npm 包，不要安装 @todrink/dsh-chime（它仅支持 Windows，macOS 上会报平台不支持）：
 @todrink/dsh-http @todrink/dsh-usage @todrink/dsh-session-delete @todrink/dsh-better-titles @todrink/dsh-recents @todrink/dsh-folders @todrink/dsh-better-topbar @todrink/dsh-shortlong @todrink/dsh-better-sidebar-fold
-2) 每装一个告诉我结果（application 字段），失败就停下来说明原因，不要跳过。
-3) 全部装完后提示我完全退出 DSH 再重开；不要自己重启 DSH。
-4) 重开后逐项验证：插件列表里 9 行是否都在、侧栏是否出现「最近会话」、顶栏入口是否搬到了窗口顶部、设置里是否出现「用量账本」、项目文件夹入口是否可打开。
+2) 再装 5 个配套第三方包：dsh-workspace-mover@2.4.5、dsh-plugin-memory@0.22.0、dsh-leak-guard@0.1.1、dsh-session-autarchive@0.1.9、dshmarket@1.85.2。
+   不要装 dsh-better-sidebar（和 sidebar-fold 抢同一个侧栏 slot）；这批第三方只装不改，不要提 PR。
+3) 每装一个告诉我结果（application 字段），失败就停下来说明原因，不要跳过。
+4) 全部装完后提示我完全退出 DSH 再重开；不要自己重启 DSH。
+5) 重开后逐项验证：插件列表 9 行是否都在、侧栏是否出现「最近会话」、顶栏入口是否搬到了窗口顶部、设置里是否出现「用量账本」、项目文件夹入口是否可打开；再按 COMPANIONS.md 的自检项验证第三方插件。
 ```
 
 ### 方式 C：命令行
@@ -70,6 +72,27 @@ DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 ```
 
 > 一次装 9 个时，pnpm 会一起解析；任何包失败整条命令都会失败。所以**不要把 `dsh-chime` 混进来**。
+
+### 方式 D：配套第三方插件（推荐一起装）
+
+```bash
+dsh plugin --profile desktop add \
+  dsh-workspace-mover@2.4.5 \
+  dsh-plugin-memory@0.22.0 \
+  dsh-leak-guard@0.1.1 \
+  dsh-session-autarchive@0.1.9 \
+  dshmarket@1.85.2
+```
+
+- `dsh-workspace-mover`：会话跨工作区迁移，`dsh-folders` 搬会话依赖它；
+- `dsh-plugin-memory`：长期记忆；
+- `dsh-leak-guard`：发布前本地凭据扫描；
+- `dsh-session-autarchive`：闲置会话自动归档；
+- `dshmarket`：界面里的插件市场。
+
+**不要装 `dsh-better-sidebar`**（和 `@todrink/dsh-better-sidebar-fold` 抢同一个侧栏 slot）。`dsh-univer-office`、`@xmanrui/dsh-im` 按需装，注意事项见 [`COMPANIONS.md`](COMPANIONS.md)。
+
+> 这一组是第三方插件：只装、不改、不提 PR；有 bug 去各自仓库开 issue。
 
 ---
 
@@ -158,12 +181,20 @@ DSH 的插件是启动时组装的。关窗口不算退出，必须 **Cmd+Q** �
 - [ ] 会话标题在第二轮人类消息后会变化（标题跟进）
 - [ ] 新会话输入框旁有「短考 / 长考」开关
 - [ ] 侧栏工作区默认折叠，只展开最近 3 个，折叠行上有状态点
+- [ ] 文件夹页能把一个会话「移动到其他工作区」（`dsh-workspace-mover` 生效）
+- [ ] 设置里有记忆相关配置，新会话能读到上一次的记忆（`dsh-plugin-memory`）
+- [ ] agent 能调用 `leak_guard` 扫一个测试文件（`dsh-leak-guard`）
+- [ ] 设置里能改自动归档天数（`dsh-session-autarchive`）
+- [ ] 侧栏能打开插件市场（`dshmarket`）
+- [ ] 没有同时出现两个侧栏实现（`dsh-better-sidebar` 与 `dsh-better-sidebar-fold` 只能留一个）
 
-任何一项不对：先看 DSH 的插件日志/控制台报错，再按第 6 节整理成 issue 或 PR。
+任何一项不对：先看 DSH 的插件日志/控制台报错。自研插件的故障按第 6 节整理成 PR；**第三方配套插件的故障去各自仓库开 issue，不要向 todrink 提 PR**。
 
 ---
 
 ## 5. 给朋友的 DSH：直接修、直接提 PR
+
+> 本节只适用于 todrink 的 10 个仓库。`dsh-workspace-mover`、`dsh-plugin-memory`、`dsh-leak-guard`、`dsh-session-autarchive`、`dshmarket` 等第三方配套件**只装不改**，不要提 PR；有问题去 [`COMPANIONS.md`](COMPANIONS.md) 里对应的仓库开 issue。
 
 目标仓库都在 `https://github.com/todrinkcho/dsh-<名字>`。**不用等作者确认，也不用先来对话**：fork → 改 → 自测 → 提 PR，最后把链接汇总给作者 review。一个仓库一个 PR。
 
@@ -259,6 +290,7 @@ PR 描述里请写清：
 
 1) 先读：
    https://github.com/todrinkcho/dsh-plugins/blob/main/MAC-SETUP.md
+   https://github.com/todrinkcho/dsh-plugins/blob/main/COMPANIONS.md
 2) 报我的 DSH 版本与芯片；不在 0.2.2-rc.5 就注明“未验证”。
 3) 用 plugin_manager 的 install_bundle 逐个装这 9 个包，每装一个报 application 结果：
    @todrink/dsh-http @todrink/dsh-usage @todrink/dsh-session-delete
@@ -266,16 +298,21 @@ PR 描述里请写清：
    @todrink/dsh-better-topbar @todrink/dsh-shortlong
    @todrink/dsh-better-sidebar-fold
    先不要装 @todrink/dsh-chime 1.0.3（os 只声明 win32，装不上）。
-4) 装完提醒我 Cmd+Q 完全退出再打开；不要自己重启 DSH。
-5) 重启后按指南第 4 节自检，输出「项 / 结果 / 证据」表格。
-6) 发现 macOS 问题：不用问我，直接复现 → fork 对应仓库 → mac/<问题> 分支 → 修 →
+4) 再装 5 个配套第三方包：
+   dsh-workspace-mover@2.4.5 dsh-plugin-memory@0.22.0 dsh-leak-guard@0.1.1
+   dsh-session-autarchive@0.1.9 dshmarket@1.85.2
+   不要装 dsh-better-sidebar（和 sidebar-fold 抢侧栏 slot）。
+   这批第三方只装不改，不要提 PR；有问题去各自仓库开 issue。
+5) 装完提醒我 Cmd+Q 完全退出再打开；不要自己重启 DSH。
+6) 重启后按指南第 4 节自检，输出「项 / 结果 / 证据」表格。
+7) 发现 macOS 问题：不用问我，直接复现 → fork 对应仓库 → mac/<问题> 分支 → 修 →
    自测 → gh pr create 提到 todrinkcho/<仓库>。
-   单仓库单 PR；不改 rowId；不手改 lib/client.js；PR 附 macOS 版本、芯片、DSH 版本、
-   复现步骤、截图、自测输出。
-7) dsh-chime 按指南 5.4 做 macOS 自适应改造：os 加 darwin，index.js 保留 Windows 分支、
+   只对 todrink 的 10 个仓库提 PR；单仓库单 PR；不改 rowId；不手改 lib/client.js；
+   PR 附 macOS 版本、芯片、DSH 版本、复现步骤、截图、自测输出。
+8) dsh-chime 按指南 5.4 做 macOS 自适应改造：os 加 darwin，index.js 保留 Windows 分支、
    macOS 走 afplay 播 assets 里的声音，helper 结构对齐，README 双语更新。
    改完先在本地当 bundle 装起来听声音，验证后再提 PR，最后 remove_bundle 清掉。
-8) 最后给我：已装包清单、每个 PR 的链接 + 一句话说明、没做成的项和原因。
+9) 最后给我：已装包清单、每个 PR 的链接 + 一句话说明、没做成的项和原因。
 ```
 
 ---
